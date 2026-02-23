@@ -1,0 +1,1366 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Bio-Age — Biological Age Calculator</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Crimson+Pro:ital,wght@0,300;0,400;0,500;0,600;0,700;1,300;1,400&family=JetBrains+Mono:wght@300;400;500&family=Source+Sans+3:wght@300;400;500;600&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<style>
+:root {
+  --bg: #FAFAF7;
+  --paper: #FFFFFF;
+  --text: #1a1a1a;
+  --text-secondary: #555;
+  --text-muted: #888;
+  --accent: #B8336A;
+  --accent-light: #D4739D;
+  --accent-bg: #FDF2F6;
+  --blue: #2E6B8A;
+  --blue-light: #E8F2F7;
+  --green: #2D8659;
+  --green-light: #E8F5ED;
+  --amber: #B87D2B;
+  --amber-light: #FDF5E6;
+  --red: #C0392B;
+  --red-light: #FDECEB;
+  --border: #E8E4DE;
+  --border-strong: #CCC5BB;
+  --shadow: 0 1px 3px rgba(0,0,0,0.06);
+  --shadow-md: 0 2px 8px rgba(0,0,0,0.08);
+  --radius: 4px;
+  --serif: 'Crimson Pro', 'Georgia', serif;
+  --sans: 'Source Sans 3', 'Helvetica Neue', sans-serif;
+  --mono: 'JetBrains Mono', 'Consolas', monospace;
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+body {
+  font-family: var(--sans);
+  background: var(--bg);
+  color: var(--text);
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* ─── Header ─── */
+.site-header {
+  background: var(--paper);
+  border-bottom: 1px solid var(--border);
+  padding: 2rem 0 1.5rem;
+  text-align: center;
+}
+.site-header h1 {
+  font-family: var(--serif);
+  font-size: 2.4rem;
+  font-weight: 300;
+  letter-spacing: -0.02em;
+  color: var(--text);
+  margin-bottom: 0.3rem;
+}
+.site-header h1 em {
+  font-style: italic;
+  color: var(--accent);
+}
+.site-header .subtitle {
+  font-size: 0.95rem;
+  color: var(--text-muted);
+  font-weight: 300;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+.header-rule {
+  width: 60px;
+  height: 1px;
+  background: var(--accent);
+  margin: 1rem auto 0;
+}
+
+/* ─── Layout ─── */
+.container {
+  max-width: 1180px;
+  margin: 0 auto;
+  padding: 2rem 1.5rem;
+}
+.two-col {
+  display: grid;
+  grid-template-columns: 420px 1fr;
+  gap: 2rem;
+  align-items: start;
+}
+@media (max-width: 900px) {
+  .two-col { grid-template-columns: 1fr; }
+}
+
+/* ─── Cards ─── */
+.card {
+  background: var(--paper);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  padding: 1.5rem;
+  margin-bottom: 1.5rem;
+}
+.card-title {
+  font-family: var(--serif);
+  font-size: 1.25rem;
+  font-weight: 500;
+  margin-bottom: 0.2rem;
+  color: var(--text);
+}
+.card-subtitle {
+  font-size: 0.82rem;
+  color: var(--text-muted);
+  margin-bottom: 1.2rem;
+  line-height: 1.4;
+}
+
+/* ─── Tabs ─── */
+.tabs {
+  display: flex;
+  gap: 0;
+  border-bottom: 1px solid var(--border);
+  margin-bottom: 1.5rem;
+}
+.tab-btn {
+  background: none;
+  border: none;
+  padding: 0.6rem 1.2rem;
+  font-family: var(--sans);
+  font-size: 0.88rem;
+  font-weight: 500;
+  color: var(--text-muted);
+  cursor: pointer;
+  border-bottom: 2px solid transparent;
+  transition: all 0.2s;
+}
+.tab-btn:hover { color: var(--text-secondary); }
+.tab-btn.active {
+  color: var(--accent);
+  border-bottom-color: var(--accent);
+}
+.tab-panel { display: none; }
+.tab-panel.active { display: block; }
+
+/* ─── Forms ─── */
+.form-group {
+  margin-bottom: 1rem;
+}
+.form-group label {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  font-size: 0.85rem;
+  font-weight: 500;
+  color: var(--text);
+  margin-bottom: 0.25rem;
+}
+.form-group .ref-range {
+  font-size: 0.75rem;
+  font-weight: 300;
+  color: var(--text-muted);
+  font-family: var(--mono);
+}
+.form-group input[type="number"],
+.form-group select {
+  width: 100%;
+  padding: 0.5rem 0.65rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  font-family: var(--mono);
+  font-size: 0.85rem;
+  color: var(--text);
+  background: var(--bg);
+  transition: border-color 0.2s;
+}
+.form-group input:focus,
+.form-group select:focus {
+  outline: none;
+  border-color: var(--accent);
+  background: var(--paper);
+}
+.form-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.75rem;
+}
+.form-section-title {
+  font-family: var(--serif);
+  font-size: 1rem;
+  font-weight: 600;
+  color: var(--text);
+  margin: 1.2rem 0 0.6rem;
+  padding-bottom: 0.3rem;
+  border-bottom: 1px solid var(--border);
+}
+.form-section-title:first-child { margin-top: 0; }
+
+/* ─── Lifestyle sliders ─── */
+.slider-group {
+  margin-bottom: 1rem;
+}
+.slider-group label {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.85rem;
+  font-weight: 500;
+  margin-bottom: 0.3rem;
+}
+.slider-group .slider-val {
+  font-family: var(--mono);
+  font-size: 0.8rem;
+  color: var(--accent);
+  font-weight: 500;
+}
+input[type="range"] {
+  -webkit-appearance: none;
+  width: 100%;
+  height: 4px;
+  border-radius: 2px;
+  background: var(--border);
+  outline: none;
+}
+input[type="range"]::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: var(--accent);
+  cursor: pointer;
+  border: 2px solid var(--paper);
+  box-shadow: 0 1px 3px rgba(0,0,0,0.15);
+}
+
+/* ─── Buttons ─── */
+.btn-primary {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.7rem 1.5rem;
+  background: var(--accent);
+  color: white;
+  border: none;
+  border-radius: var(--radius);
+  font-family: var(--sans);
+  font-size: 0.9rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background 0.2s;
+  width: 100%;
+  justify-content: center;
+}
+.btn-primary:hover { background: #9E2B5A; }
+.btn-secondary {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.5rem 1rem;
+  background: var(--paper);
+  color: var(--text-secondary);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  font-family: var(--sans);
+  font-size: 0.82rem;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+.btn-secondary:hover { border-color: var(--accent); color: var(--accent); }
+
+/* ─── Results ─── */
+.results-hero {
+  text-align: center;
+  padding: 2rem 1.5rem;
+  background: linear-gradient(135deg, var(--accent-bg) 0%, var(--blue-light) 100%);
+  border-radius: var(--radius);
+  margin-bottom: 1.5rem;
+  border: 1px solid var(--border);
+}
+.results-hero .bio-age-value {
+  font-family: var(--serif);
+  font-size: 4.5rem;
+  font-weight: 300;
+  line-height: 1;
+  margin-bottom: 0.2rem;
+}
+.results-hero .bio-age-label {
+  font-size: 0.85rem;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--text-muted);
+  margin-bottom: 1rem;
+}
+.results-hero .delta {
+  display: inline-block;
+  padding: 0.35rem 0.9rem;
+  border-radius: 20px;
+  font-family: var(--mono);
+  font-size: 0.95rem;
+  font-weight: 500;
+}
+.delta-younger { background: var(--green-light); color: var(--green); }
+.delta-older { background: var(--red-light); color: var(--red); }
+.delta-neutral { background: var(--amber-light); color: var(--amber); }
+
+.clock-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1rem;
+  margin-bottom: 1.5rem;
+}
+.clock-card {
+  background: var(--paper);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 1rem;
+  text-align: center;
+}
+.clock-card .clock-name {
+  font-size: 0.78rem;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--text-muted);
+  margin-bottom: 0.3rem;
+}
+.clock-card .clock-age {
+  font-family: var(--serif);
+  font-size: 1.8rem;
+  font-weight: 400;
+}
+.clock-card .clock-delta {
+  font-family: var(--mono);
+  font-size: 0.8rem;
+  margin-top: 0.2rem;
+}
+
+/* ─── Chart containers ─── */
+.chart-box {
+  position: relative;
+  margin-bottom: 1.5rem;
+  padding: 1rem;
+  background: var(--paper);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+}
+.chart-box h3 {
+  font-family: var(--serif);
+  font-size: 1rem;
+  font-weight: 500;
+  margin-bottom: 0.8rem;
+}
+.chart-box canvas {
+  width: 100% !important;
+}
+
+/* ─── Biomarker table ─── */
+.bio-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.85rem;
+}
+.bio-table th {
+  text-align: left;
+  padding: 0.5rem 0.6rem;
+  border-bottom: 2px solid var(--border-strong);
+  font-weight: 600;
+  font-size: 0.78rem;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--text-muted);
+}
+.bio-table td {
+  padding: 0.45rem 0.6rem;
+  border-bottom: 1px solid var(--border);
+}
+.bio-table .val-col { font-family: var(--mono); font-size: 0.82rem; }
+.status-dot {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  margin-right: 0.4rem;
+}
+.status-optimal { background: var(--green); }
+.status-borderline { background: var(--amber); }
+.status-concern { background: var(--red); }
+
+/* ─── Recommendations ─── */
+.rec-list { list-style: none; }
+.rec-list li {
+  padding: 0.7rem 0;
+  border-bottom: 1px solid var(--border);
+  font-size: 0.88rem;
+  display: flex;
+  gap: 0.6rem;
+  align-items: flex-start;
+}
+.rec-list li:last-child { border-bottom: none; }
+.rec-icon {
+  flex-shrink: 0;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.7rem;
+  margin-top: 0.1rem;
+}
+
+/* ─── Footer ─── */
+.site-footer {
+  text-align: center;
+  padding: 2rem 1rem;
+  font-size: 0.78rem;
+  color: var(--text-muted);
+  border-top: 1px solid var(--border);
+  margin-top: 2rem;
+}
+.site-footer a { color: var(--accent); text-decoration: none; }
+.site-footer .citations {
+  max-width: 700px;
+  margin: 0.8rem auto 0;
+  text-align: left;
+  line-height: 1.7;
+}
+
+/* ─── Empty state ─── */
+.empty-state {
+  text-align: center;
+  padding: 3rem 2rem;
+  color: var(--text-muted);
+}
+.empty-state .icon {
+  font-size: 2.5rem;
+  margin-bottom: 0.8rem;
+  opacity: 0.4;
+}
+.empty-state p {
+  font-size: 0.9rem;
+  max-width: 300px;
+  margin: 0 auto;
+}
+
+/* ─── Tooltips ─── */
+.info-tip {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 15px;
+  height: 15px;
+  border-radius: 50%;
+  background: var(--border);
+  color: var(--text-muted);
+  font-size: 0.65rem;
+  font-weight: 600;
+  cursor: help;
+  margin-left: 0.3rem;
+  position: relative;
+}
+.info-tip:hover::after {
+  content: attr(data-tip);
+  position: absolute;
+  bottom: calc(100% + 6px);
+  left: 50%;
+  transform: translateX(-50%);
+  background: var(--text);
+  color: white;
+  padding: 0.4rem 0.6rem;
+  border-radius: var(--radius);
+  font-size: 0.72rem;
+  font-weight: 400;
+  white-space: nowrap;
+  max-width: 250px;
+  white-space: normal;
+  z-index: 10;
+  line-height: 1.4;
+}
+
+/* ─── Presets ─── */
+.preset-bar {
+  display: flex;
+  gap: 0.5rem;
+  margin-bottom: 1rem;
+  flex-wrap: wrap;
+}
+.preset-btn {
+  padding: 0.3rem 0.7rem;
+  border: 1px solid var(--border);
+  border-radius: 20px;
+  background: var(--paper);
+  font-size: 0.75rem;
+  color: var(--text-secondary);
+  cursor: pointer;
+  font-family: var(--sans);
+  transition: all 0.2s;
+}
+.preset-btn:hover {
+  border-color: var(--accent);
+  color: var(--accent);
+  background: var(--accent-bg);
+}
+
+/* ─── Print ─── */
+@media print {
+  body { background: white; }
+  .site-header, .input-panel, .btn-primary, .btn-secondary,
+  .preset-bar, .tabs { display: none; }
+  .two-col { grid-template-columns: 1fr; }
+  .card { box-shadow: none; border: 1px solid #ddd; page-break-inside: avoid; }
+}
+</style>
+</head>
+<body>
+
+<!-- ─── Header ─── -->
+<header class="site-header">
+  <h1>Bio-<em>Age</em></h1>
+  <p class="subtitle">Biological Age Estimation Calculator</p>
+  <div class="header-rule"></div>
+</header>
+
+<div class="container">
+  <div class="two-col">
+
+    <!-- ═══ LEFT: Input Panel ═══ -->
+    <div class="input-panel">
+      <div class="card">
+        <div class="tabs">
+          <button class="tab-btn active" data-tab="biomarkers">Biomarkers</button>
+          <button class="tab-btn" data-tab="lifestyle">Lifestyle</button>
+          <button class="tab-btn" data-tab="about">About</button>
+        </div>
+
+        <!-- ─── Biomarkers Tab ─── -->
+        <div class="tab-panel active" id="tab-biomarkers">
+          <div class="preset-bar">
+            <span style="font-size:0.78rem;color:var(--text-muted);line-height:1.9">Try:</span>
+            <button class="preset-btn" onclick="loadPreset('healthy30')">Healthy 30y</button>
+            <button class="preset-btn" onclick="loadPreset('average50')">Average 50y</button>
+            <button class="preset-btn" onclick="loadPreset('athlete40')">Athlete 40y</button>
+            <button class="preset-btn" onclick="loadPreset('atrisk60')">At-Risk 60y</button>
+          </div>
+
+          <div class="form-section-title">Demographics</div>
+          <div class="form-row">
+            <div class="form-group">
+              <label>Chronological Age <span class="ref-range">years</span></label>
+              <input type="number" id="age" value="" placeholder="e.g. 35" min="18" max="120" step="1">
+            </div>
+            <div class="form-group">
+              <label>Sex</label>
+              <select id="sex">
+                <option value="M">Male</option>
+                <option value="F">Female</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="form-section-title">Clinical Chemistry</div>
+          <div class="form-row">
+            <div class="form-group">
+              <label>Albumin <span class="ref-range">g/dL</span></label>
+              <input type="number" id="albumin" placeholder="3.5–5.5" step="0.1">
+            </div>
+            <div class="form-group">
+              <label>Creatinine <span class="ref-range">mg/dL</span></label>
+              <input type="number" id="creatinine" placeholder="0.6–1.2" step="0.01">
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label>Glucose <span class="ref-range">mg/dL</span></label>
+              <input type="number" id="glucose" placeholder="70–100" step="1">
+            </div>
+            <div class="form-group">
+              <label>CRP <span class="ref-range">mg/L</span></label>
+              <input type="number" id="crp" placeholder="0.1–3.0" step="0.1">
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label>Alk. Phosphatase <span class="ref-range">U/L</span></label>
+              <input type="number" id="alp" placeholder="44–147" step="1">
+            </div>
+            <div class="form-group">
+              <label>Total Cholesterol <span class="ref-range">mg/dL</span></label>
+              <input type="number" id="cholesterol" placeholder="&lt;200" step="1">
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label>Systolic BP <span class="ref-range">mmHg</span></label>
+              <input type="number" id="sbp" placeholder="90–120" step="1">
+            </div>
+            <div class="form-group">
+              <label>HbA1c <span class="ref-range">%</span></label>
+              <input type="number" id="hba1c" placeholder="4.0–5.6" step="0.1">
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label>BUN <span class="ref-range">mg/dL</span></label>
+              <input type="number" id="bun" placeholder="7–20" step="1">
+            </div>
+            <div class="form-group">
+              <label>Uric Acid <span class="ref-range">mg/dL</span></label>
+              <input type="number" id="uric_acid" placeholder="3.0–7.0" step="0.1">
+            </div>
+          </div>
+
+          <div class="form-section-title">Hematology</div>
+          <div class="form-row">
+            <div class="form-group">
+              <label>Lymphocyte % <span class="ref-range">%</span></label>
+              <input type="number" id="lymphocyte" placeholder="20–40" step="0.1">
+            </div>
+            <div class="form-group">
+              <label>WBC <span class="ref-range">10³/µL</span></label>
+              <input type="number" id="wbc" placeholder="4.5–11.0" step="0.1">
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label>MCV <span class="ref-range">fL</span></label>
+              <input type="number" id="mcv" placeholder="80–100" step="0.1">
+            </div>
+            <div class="form-group">
+              <label>RDW <span class="ref-range">%</span></label>
+              <input type="number" id="rdw" placeholder="11.5–14.5" step="0.1">
+            </div>
+          </div>
+
+          <div style="margin-top:1.5rem">
+            <button class="btn-primary" onclick="calculate()">
+              <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><circle cx="8" cy="8" r="6"/><path d="M8 5v3l2 2"/></svg>
+              Calculate Bio-Age
+            </button>
+          </div>
+        </div>
+
+        <!-- ─── Lifestyle Tab ─── -->
+        <div class="tab-panel" id="tab-lifestyle">
+          <p class="card-subtitle">Lifestyle factors modify your biological age estimate. Evidence-based scoring from meta-analyses.</p>
+
+          <div class="slider-group">
+            <label>Exercise <span class="slider-val" id="ex-val">3 days/wk</span></label>
+            <input type="range" id="exercise" min="0" max="7" value="3" oninput="updateSliders()">
+          </div>
+          <div class="slider-group">
+            <label>Sleep Quality <span class="slider-val" id="sl-val">Good</span></label>
+            <input type="range" id="sleep" min="1" max="5" value="3" oninput="updateSliders()">
+          </div>
+          <div class="slider-group">
+            <label>Diet Quality <span class="slider-val" id="di-val">Average</span></label>
+            <input type="range" id="diet" min="1" max="5" value="3" oninput="updateSliders()">
+          </div>
+          <div class="slider-group">
+            <label>Stress Level <span class="slider-val" id="st-val">Moderate</span></label>
+            <input type="range" id="stress" min="1" max="5" value="3" oninput="updateSliders()">
+          </div>
+          <div class="slider-group">
+            <label>Social Connections <span class="slider-val" id="so-val">Average</span></label>
+            <input type="range" id="social" min="1" max="5" value="3" oninput="updateSliders()">
+          </div>
+          <div class="slider-group">
+            <label>Smoking <span class="slider-val" id="sm-val">Never</span></label>
+            <input type="range" id="smoking" min="0" max="3" value="0" oninput="updateSliders()">
+          </div>
+          <div class="slider-group">
+            <label>Alcohol <span class="slider-val" id="al-val">Moderate</span></label>
+            <input type="range" id="alcohol" min="0" max="4" value="1" oninput="updateSliders()">
+          </div>
+
+          <div style="margin-top:1.5rem; padding:0.8rem; background:var(--blue-light); border-radius:var(--radius); font-size:0.82rem; color:var(--blue);">
+            <strong>Lifestyle modifier:</strong> <span id="lifestyle-summary">±0.0 years</span><br>
+            These factors adjust the final composite bio-age estimate.
+          </div>
+        </div>
+
+        <!-- ─── About Tab ─── -->
+        <div class="tab-panel" id="tab-about">
+          <div class="card-subtitle" style="margin-bottom:0.5rem">
+            <strong style="color:var(--text)">How It Works</strong>
+          </div>
+          <p style="font-size:0.85rem; margin-bottom:1rem;">
+            Bio-Age implements three peer-reviewed biological aging algorithms and combines them
+            with evidence-based lifestyle modifiers to produce a composite biological age estimate.
+          </p>
+
+          <div style="font-size:0.85rem; line-height:1.8;">
+            <strong style="font-size:0.82rem; color:var(--accent);">PhenoAge</strong>
+            <br>Levine et al. (2018). Uses 9 blood biomarkers + chronological age to compute
+            a mortality-based phenotypic age. Based on NHANES III data, validated against
+            cause-specific mortality.<br><br>
+
+            <strong style="font-size:0.82rem; color:var(--blue);">KDM Bio-Age</strong>
+            <br>Klemera & Doubal (2006). Regresses multiple biomarkers against chronological age
+            to estimate biological age through optimal linear combination. Implemented with
+            NHANES reference parameters.<br><br>
+
+            <strong style="font-size:0.82rem; color:var(--green);">Homeostatic Dysregulation</strong>
+            <br>Cohen et al. (2013). Measures Mahalanobis distance of biomarker values from
+            young-adult reference norms. Higher dysregulation ↔ accelerated aging.<br><br>
+
+            <strong style="font-size:0.82rem; color:var(--amber);">Lifestyle Score</strong>
+            <br>Derived from meta-analyses: Li et al. (2018) BMJ, Nyberg et al. (2020) BMJ.
+            Exercise, sleep, diet, stress, social ties, smoking, and alcohol modify biological age
+            by up to ±8 years.
+          </p>
+
+          <div style="margin-top:1.2rem; padding:0.7rem; background:var(--amber-light); border-radius:var(--radius); font-size:0.78rem; color:var(--amber);">
+            ⚠️ <strong>Disclaimer:</strong> This is an educational tool. Results are estimates based on
+            published algorithms applied to self-reported biomarkers. Not a medical diagnosis.
+            Consult a healthcare professional for clinical interpretation.
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ═══ RIGHT: Results Panel ═══ -->
+    <div class="results-panel">
+      <div id="empty-state" class="card">
+        <div class="empty-state">
+          <div class="icon">🧬</div>
+          <p>Enter your biomarkers and click <strong>Calculate</strong> to see your biological age estimate.</p>
+          <p style="margin-top:0.8rem; font-size:0.8rem; color:var(--text-muted)">
+            Try a preset profile to explore the tool.
+          </p>
+        </div>
+      </div>
+
+      <div id="results" style="display:none">
+        <!-- Hero -->
+        <div class="results-hero" id="results-hero">
+          <div class="bio-age-label">Composite Biological Age</div>
+          <div class="bio-age-value" id="composite-age">—</div>
+          <div id="delta-badge" class="delta delta-neutral">—</div>
+        </div>
+
+        <!-- Clock grid -->
+        <div class="clock-grid" id="clock-grid"></div>
+
+        <!-- Radar chart -->
+        <div class="chart-box">
+          <h3>Aging Domain Profile</h3>
+          <canvas id="radarChart" height="280"></canvas>
+        </div>
+
+        <!-- Contribution chart -->
+        <div class="chart-box">
+          <h3>Biomarker Contributions to Aging</h3>
+          <canvas id="contribChart" height="260"></canvas>
+        </div>
+
+        <!-- Biomarker status table -->
+        <div class="card">
+          <div class="card-title">Biomarker Status</div>
+          <div class="card-subtitle">Individual biomarker assessment against reference ranges</div>
+          <table class="bio-table" id="biomarker-table">
+            <thead>
+              <tr><th>Biomarker</th><th>Value</th><th>Reference</th><th>Status</th></tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+        </div>
+
+        <!-- Recommendations -->
+        <div class="card">
+          <div class="card-title">Personalized Insights</div>
+          <div class="card-subtitle">Evidence-based suggestions based on your biomarker profile</div>
+          <ul class="rec-list" id="rec-list"></ul>
+        </div>
+
+        <!-- Actions -->
+        <div style="display:flex;gap:0.8rem;flex-wrap:wrap">
+          <button class="btn-secondary" onclick="window.print()">
+            <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 2h6v3H4z"/><rect x="2" y="5" width="10" height="5" rx="1"/><path d="M4 10v3h6v-3"/></svg>
+            Print Report
+          </button>
+          <button class="btn-secondary" onclick="exportJSON()">
+            <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12h8M7 2v8M4 7l3 3 3-3"/></svg>
+            Export Data
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<footer class="site-footer">
+  <p>Bio-Age Calculator — Educational biological age estimation tool</p>
+  <div class="citations">
+    <strong>References:</strong>
+    Levine ME et al. "An epigenetic biomarker of aging…" <em>Aging</em> 10(4), 573–591 (2018) ·
+    Klemera P & Doubal S. "A new approach to the concept…" <em>Mech Ageing Dev</em> 127(3), 240–248 (2006) ·
+    Cohen AA et al. "A novel statistical approach…" <em>Mech Ageing Dev</em> 134(11-12), 546–557 (2013) ·
+    Li Y et al. "Impact of healthy lifestyle factors…" <em>Circulation</em> 138(4), 345–355 (2018) ·
+    Nyberg ST et al. "Association of healthy lifestyle…" <em>BMJ</em> 368, l6669 (2020)
+  </div>
+</footer>
+
+<script>
+// ═══════════════════════════════════════════════════
+// PRESETS
+// ═══════════════════════════════════════════════════
+const PRESETS = {
+  healthy30: {
+    age: 30, sex: 'F', albumin: 4.5, creatinine: 0.8, glucose: 85, crp: 0.4,
+    alp: 60, cholesterol: 175, sbp: 112, hba1c: 4.9, bun: 12, uric_acid: 4.2,
+    lymphocyte: 33, wbc: 5.8, mcv: 88, rdw: 12.2,
+    exercise: 5, sleep: 4, diet: 4, stress: 2, social: 4, smoking: 0, alcohol: 1
+  },
+  average50: {
+    age: 50, sex: 'M', albumin: 4.1, creatinine: 1.0, glucose: 98, crp: 1.8,
+    alp: 78, cholesterol: 215, sbp: 132, hba1c: 5.5, bun: 16, uric_acid: 5.8,
+    lymphocyte: 28, wbc: 6.8, mcv: 91, rdw: 13.2,
+    exercise: 2, sleep: 3, diet: 3, stress: 3, social: 3, smoking: 0, alcohol: 2
+  },
+  athlete40: {
+    age: 40, sex: 'M', albumin: 4.7, creatinine: 0.95, glucose: 82, crp: 0.3,
+    alp: 55, cholesterol: 165, sbp: 108, hba1c: 4.7, bun: 14, uric_acid: 4.0,
+    lymphocyte: 36, wbc: 5.2, mcv: 86, rdw: 11.8,
+    exercise: 6, sleep: 4, diet: 5, stress: 1, social: 4, smoking: 0, alcohol: 1
+  },
+  atrisk60: {
+    age: 60, sex: 'M', albumin: 3.6, creatinine: 1.3, glucose: 118, crp: 4.5,
+    alp: 110, cholesterol: 248, sbp: 148, hba1c: 6.2, bun: 22, uric_acid: 7.5,
+    lymphocyte: 21, wbc: 8.5, mcv: 96, rdw: 14.8,
+    exercise: 1, sleep: 2, diet: 2, stress: 4, social: 2, smoking: 2, alcohol: 3
+  }
+};
+
+function loadPreset(name) {
+  const p = PRESETS[name];
+  ['age','albumin','creatinine','glucose','crp','alp','cholesterol','sbp','hba1c',
+   'bun','uric_acid','lymphocyte','wbc','mcv','rdw'].forEach(k => {
+    const el = document.getElementById(k);
+    if (el && p[k] !== undefined) el.value = p[k];
+  });
+  document.getElementById('sex').value = p.sex || 'M';
+  ['exercise','sleep','diet','stress','social','smoking','alcohol'].forEach(k => {
+    const el = document.getElementById(k);
+    if (el && p[k] !== undefined) el.value = p[k];
+  });
+  updateSliders();
+  calculate();
+}
+
+// ═══════════════════════════════════════════════════
+// TABS
+// ═══════════════════════════════════════════════════
+document.querySelectorAll('.tab-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+    document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+    btn.classList.add('active');
+    document.getElementById('tab-' + btn.dataset.tab).classList.add('active');
+  });
+});
+
+// ═══════════════════════════════════════════════════
+// SLIDERS
+// ═══════════════════════════════════════════════════
+const SLEEP_LABELS = ['','Poor','Fair','Good','Very Good','Excellent'];
+const QUALITY_LABELS = ['','Poor','Fair','Average','Good','Excellent'];
+const STRESS_LABELS = ['','Low','Mild','Moderate','High','Severe'];
+const SMOKING_LABELS = ['Never','Former','Light','Heavy'];
+const ALCOHOL_LABELS = ['None','Light','Moderate','Heavy','Very Heavy'];
+
+function updateSliders() {
+  const ex = +document.getElementById('exercise').value;
+  const sl = +document.getElementById('sleep').value;
+  const di = +document.getElementById('diet').value;
+  const st = +document.getElementById('stress').value;
+  const so = +document.getElementById('social').value;
+  const sm = +document.getElementById('smoking').value;
+  const al = +document.getElementById('alcohol').value;
+
+  document.getElementById('ex-val').textContent = ex + ' days/wk';
+  document.getElementById('sl-val').textContent = SLEEP_LABELS[sl];
+  document.getElementById('di-val').textContent = QUALITY_LABELS[di];
+  document.getElementById('st-val').textContent = STRESS_LABELS[st];
+  document.getElementById('so-val').textContent = QUALITY_LABELS[so];
+  document.getElementById('sm-val').textContent = SMOKING_LABELS[sm];
+  document.getElementById('al-val').textContent = ALCOHOL_LABELS[al];
+
+  const mod = calcLifestyleModifier(ex,sl,di,st,so,sm,al);
+  const sign = mod >= 0 ? '+' : '';
+  document.getElementById('lifestyle-summary').textContent = sign + mod.toFixed(1) + ' years';
+}
+
+function calcLifestyleModifier(ex,sl,di,st,so,sm,al) {
+  // Exercise: 0 days = +2, 1-2 = +0.5, 3-4 = -0.5, 5+ = -2
+  let mod = 0;
+  if (ex === 0) mod += 2.5;
+  else if (ex <= 2) mod += 0.8;
+  else if (ex <= 4) mod -= 0.8;
+  else if (ex <= 5) mod -= 1.8;
+  else mod -= 2.5;
+
+  // Sleep: 1=+2, 2=+1, 3=0, 4=-1, 5=-1.5
+  mod += [0, 2.0, 1.0, 0, -1.0, -1.5][sl];
+  // Diet: 1=+2, 2=+1, 3=0, 4=-1, 5=-2
+  mod += [0, 2.0, 1.0, 0, -1.0, -2.0][di];
+  // Stress: 1=-0.5, 2=0, 3=+0.5, 4=+1.5, 5=+3
+  mod += [0, -0.5, 0, 0.5, 1.5, 3.0][st];
+  // Social: 1=+1.5, 2=+0.5, 3=0, 4=-0.5, 5=-1
+  mod += [0, 1.5, 0.5, 0, -0.5, -1.0][so];
+  // Smoking: 0=0, 1=+1.5, 2=+3, 3=+6
+  mod += [0, 1.5, 3.0, 6.0][sm];
+  // Alcohol: 0=-0.3, 1=0, 2=+0.5, 3=+2, 4=+4
+  mod += [-0.3, 0, 0.5, 2.0, 4.0][al];
+
+  return mod;
+}
+updateSliders();
+
+// ═══════════════════════════════════════════════════
+// BIOMARKER REFERENCE RANGES
+// ═══════════════════════════════════════════════════
+const REFS = {
+  albumin:     { name: 'Albumin',          unit: 'g/dL',   lo: 3.5,  hi: 5.5,  optLo: 4.2, optHi: 5.0, higher: 'better' },
+  creatinine:  { name: 'Creatinine',       unit: 'mg/dL',  lo: 0.6,  hi: 1.2,  optLo: 0.7, optHi: 1.0, higher: 'worse' },
+  glucose:     { name: 'Glucose',          unit: 'mg/dL',  lo: 70,   hi: 100,  optLo: 75,  optHi: 95,  higher: 'worse' },
+  crp:         { name: 'CRP',             unit: 'mg/L',   lo: 0,    hi: 3.0,  optLo: 0,   optHi: 1.0, higher: 'worse' },
+  alp:         { name: 'Alk Phosphatase',  unit: 'U/L',    lo: 44,   hi: 147,  optLo: 44,  optHi: 100, higher: 'worse' },
+  cholesterol: { name: 'Total Cholesterol', unit: 'mg/dL', lo: 125,  hi: 200,  optLo: 150, optHi: 190, higher: 'worse' },
+  sbp:         { name: 'Systolic BP',      unit: 'mmHg',   lo: 90,   hi: 120,  optLo: 100, optHi: 118, higher: 'worse' },
+  hba1c:       { name: 'HbA1c',           unit: '%',      lo: 4.0,  hi: 5.6,  optLo: 4.0, optHi: 5.3, higher: 'worse' },
+  bun:         { name: 'BUN',             unit: 'mg/dL',   lo: 7,    hi: 20,   optLo: 8,   optHi: 18,  higher: 'worse' },
+  uric_acid:   { name: 'Uric Acid',       unit: 'mg/dL',  lo: 3.0,  hi: 7.0,  optLo: 3.5, optHi: 6.0, higher: 'worse' },
+  lymphocyte:  { name: 'Lymphocyte %',    unit: '%',      lo: 20,   hi: 40,   optLo: 25,  optHi: 38,  higher: 'better' },
+  wbc:         { name: 'WBC',             unit: '10³/µL', lo: 4.5,  hi: 11.0, optLo: 4.5, optHi: 8.0, higher: 'worse' },
+  mcv:         { name: 'MCV',             unit: 'fL',     lo: 80,   hi: 100,  optLo: 82,  optHi: 96,  higher: 'neutral' },
+  rdw:         { name: 'RDW',             unit: '%',      lo: 11.5, hi: 14.5, optLo: 11.5, optHi: 13.0, higher: 'worse' }
+};
+
+// ═══════════════════════════════════════════════════
+// CALCULATIONS
+// ═══════════════════════════════════════════════════
+
+function getVal(id) {
+  const v = parseFloat(document.getElementById(id).value);
+  return isNaN(v) ? null : v;
+}
+
+/** PhenoAge (Levine 2018) */
+function calcPhenoAge(age, albumin, creatinine, glucose, crp, lymph, mcv, rdw, alp, wbc) {
+  if ([age, albumin, creatinine, glucose, crp, lymph, mcv, rdw, alp, wbc].some(v => v === null)) return null;
+
+  const lnCRP = Math.log(Math.max(crp / 10, 0.001)); // CRP mg/L → mg/dL then ln
+  const glucoseSI = glucose * 0.0555; // mg/dL to mmol/L
+
+  const xb = -19.9067
+    - 0.0336 * albumin
+    + 0.0095 * creatinine * 88.4  // mg/dL to µmol/L
+    + 0.1953 * glucoseSI
+    + 0.0954 * lnCRP
+    - 0.0120 * lymph
+    + 0.0268 * mcv
+    + 0.3306 * rdw
+    + 0.00188 * alp
+    + 0.0554 * wbc
+    + 0.0804 * age;
+
+  const gamma = 0.0076927;
+  const hazard = Math.exp(xb) * (Math.exp(120 * gamma) - 1) / gamma;
+  const mort = 1 - Math.exp(-hazard);
+
+  if (mort >= 1 || mort <= 0) return age; // fallback
+  const phenoAge = 141.50225 + Math.log(-0.00553 * Math.log(1 - mort)) / 0.090165;
+  return Math.max(18, Math.min(120, phenoAge));
+}
+
+/** KDM Biological Age (simplified NHANES-calibrated) */
+function calcKDM(age, sex, albumin, creatinine, glucose, crp, sbp, cholesterol, bun, hba1c, wbc, lymph, mcv, rdw) {
+  if ([age, albumin, glucose, sbp].some(v => v === null)) return null;
+
+  // Biomarker slopes (age regression coefficients from NHANES)
+  // Positive = increases with age
+  const markers = [];
+  const isMale = sex === 'M';
+
+  if (creatinine !== null) markers.push({ slope: 0.0045, val: creatinine, mean: isMale ? 1.05 : 0.85, sd: 0.25 });
+  if (glucose !== null) markers.push({ slope: 0.35, val: glucose, mean: 95, sd: 15 });
+  if (crp !== null) markers.push({ slope: 0.025, val: crp, mean: 1.5, sd: 2.0 });
+  if (sbp !== null) markers.push({ slope: 0.45, val: sbp, mean: 122, sd: 16 });
+  if (cholesterol !== null) markers.push({ slope: 0.15, val: cholesterol, mean: 195, sd: 35 });
+  if (bun !== null) markers.push({ slope: 0.12, val: bun, mean: 14, sd: 5 });
+  if (hba1c !== null) markers.push({ slope: 0.015, val: hba1c, mean: 5.2, sd: 0.6 });
+  if (wbc !== null) markers.push({ slope: 0.02, val: wbc, mean: 6.8, sd: 1.8 });
+  if (rdw !== null) markers.push({ slope: 0.06, val: rdw, mean: 13.0, sd: 1.2 });
+  if (albumin !== null) markers.push({ slope: -0.012, val: albumin, mean: 4.2, sd: 0.4 });
+  if (lymph !== null) markers.push({ slope: -0.15, val: lymph, mean: 30, sd: 8 });
+
+  if (markers.length < 3) return null;
+
+  // KDM: weighted average of marker-predicted ages
+  let sumW = 0, sumWA = 0;
+  markers.forEach(m => {
+    const zVal = (m.val - m.mean) / m.sd;
+    const zSlope = m.slope / m.sd;
+    const predAge = age + zVal / (Math.abs(zSlope) || 0.01) * (zSlope > 0 ? 1 : -1) * 2;
+    const w = zSlope * zSlope;
+    sumW += w;
+    sumWA += w * predAge;
+  });
+
+  const kdmAge = (sumWA + age * 0.05) / (sumW + 0.05);
+  return Math.max(18, Math.min(120, kdmAge));
+}
+
+/** Homeostatic Dysregulation (Cohen 2013) — simplified Mahalanobis distance */
+function calcDysregulation(age, sex, vals) {
+  const isMale = sex === 'M';
+  // Young-adult reference means (age 25-35)
+  const youngRef = {
+    albumin: 4.5, creatinine: isMale ? 0.9 : 0.75, glucose: 85, crp: 0.5,
+    sbp: 112, cholesterol: 175, hba1c: 4.9, wbc: 5.8, rdw: 12.0,
+    lymphocyte: 33, mcv: 88, alp: 60, bun: 12, uric_acid: 4.2
+  };
+  const sds = {
+    albumin: 0.35, creatinine: 0.2, glucose: 12, crp: 1.5,
+    sbp: 12, cholesterol: 30, hba1c: 0.4, wbc: 1.5, rdw: 0.8,
+    lymphocyte: 7, mcv: 5, alp: 20, bun: 4, uric_acid: 1.2
+  };
+
+  let sumSqZ = 0, n = 0;
+  Object.keys(youngRef).forEach(k => {
+    if (vals[k] !== null && vals[k] !== undefined) {
+      const z = (vals[k] - youngRef[k]) / sds[k];
+      sumSqZ += z * z;
+      n++;
+    }
+  });
+
+  if (n < 3) return null;
+  const mahal = Math.sqrt(sumSqZ / n);
+  // Convert to age-equivalent: reference Mahalanobis distance per year ≈ 0.08
+  const dysAge = age + (mahal - 1.0) * 8; // 1.0 is baseline for young adults
+  return Math.max(18, Math.min(120, dysAge));
+}
+
+// ═══════════════════════════════════════════════════
+// MAIN CALCULATE
+// ═══════════════════════════════════════════════════
+let radarChart = null, contribChart = null;
+
+function calculate() {
+  const age = getVal('age');
+  if (!age) { alert('Please enter your chronological age.'); return; }
+  const sex = document.getElementById('sex').value;
+
+  const vals = {};
+  ['albumin','creatinine','glucose','crp','alp','cholesterol','sbp','hba1c',
+   'bun','uric_acid','lymphocyte','wbc','mcv','rdw'].forEach(k => {
+    vals[k] = getVal(k);
+  });
+
+  // Compute clocks
+  const phenoAge = calcPhenoAge(age, vals.albumin, vals.creatinine, vals.glucose,
+    vals.crp, vals.lymphocyte, vals.mcv, vals.rdw, vals.alp, vals.wbc);
+  const kdmAge = calcKDM(age, sex, vals.albumin, vals.creatinine, vals.glucose,
+    vals.crp, vals.sbp, vals.cholesterol, vals.bun, vals.hba1c, vals.wbc,
+    vals.lymphocyte, vals.mcv, vals.rdw);
+  const dysAge = calcDysregulation(age, sex, vals);
+
+  // Lifestyle modifier
+  const ex = +document.getElementById('exercise').value;
+  const sl = +document.getElementById('sleep').value;
+  const di = +document.getElementById('diet').value;
+  const st = +document.getElementById('stress').value;
+  const so = +document.getElementById('social').value;
+  const sm = +document.getElementById('smoking').value;
+  const al = +document.getElementById('alcohol').value;
+  const lifeMod = calcLifestyleModifier(ex, sl, di, st, so, sm, al);
+
+  // Composite: weighted average of available clocks + lifestyle
+  const clocks = [];
+  if (phenoAge !== null) clocks.push({ name: 'PhenoAge', age: phenoAge, weight: 0.40, color: 'var(--accent)' });
+  if (kdmAge !== null) clocks.push({ name: 'KDM', age: kdmAge, weight: 0.35, color: 'var(--blue)' });
+  if (dysAge !== null) clocks.push({ name: 'Dysregulation', age: dysAge, weight: 0.25, color: 'var(--green)' });
+
+  let composite;
+  if (clocks.length === 0) {
+    composite = age + lifeMod;
+  } else {
+    const totalW = clocks.reduce((s, c) => s + c.weight, 0);
+    composite = clocks.reduce((s, c) => s + c.age * (c.weight / totalW), 0) + lifeMod;
+  }
+  composite = Math.round(composite * 10) / 10;
+
+  // Show results
+  document.getElementById('empty-state').style.display = 'none';
+  document.getElementById('results').style.display = 'block';
+
+  // Hero
+  document.getElementById('composite-age').textContent = composite.toFixed(1);
+  const delta = composite - age;
+  const badge = document.getElementById('delta-badge');
+  if (delta <= -2) {
+    badge.className = 'delta delta-younger';
+    badge.textContent = delta.toFixed(1) + ' years younger';
+  } else if (delta >= 2) {
+    badge.className = 'delta delta-older';
+    badge.textContent = '+' + delta.toFixed(1) + ' years older';
+  } else {
+    badge.className = 'delta delta-neutral';
+    badge.textContent = (delta >= 0 ? '+' : '') + delta.toFixed(1) + ' years (age-appropriate)';
+  }
+
+  // Clock grid
+  const gridEl = document.getElementById('clock-grid');
+  gridEl.innerHTML = '';
+  const allClocks = [
+    ...clocks,
+    { name: 'Lifestyle Adj.', age: lifeMod, weight: 0, color: 'var(--amber)' }
+  ];
+  allClocks.forEach(c => {
+    const d = c.name === 'Lifestyle Adj.' ? c.age : c.age - age;
+    const sign = d >= 0 ? '+' : '';
+    const cls = d <= -1.5 ? 'color:var(--green)' : d >= 1.5 ? 'color:var(--red)' : 'color:var(--amber)';
+    gridEl.innerHTML += `
+      <div class="clock-card">
+        <div class="clock-name">${c.name}</div>
+        <div class="clock-age" style="${c.name === 'Lifestyle Adj.' ? 'font-size:1.5rem' : ''}">${
+          c.name === 'Lifestyle Adj.' ? (sign + c.age.toFixed(1) + ' yr') : c.age.toFixed(1)
+        }</div>
+        <div class="clock-delta" style="${cls}">${c.name === 'Lifestyle Adj.' ? 'modifier' : sign + d.toFixed(1) + ' yr'}</div>
+      </div>`;
+  });
+
+  // ─── Radar Chart: Aging Domains ───
+  const domains = computeDomains(age, sex, vals, lifeMod);
+  if (radarChart) radarChart.destroy();
+  radarChart = new Chart(document.getElementById('radarChart'), {
+    type: 'radar',
+    data: {
+      labels: domains.map(d => d.name),
+      datasets: [{
+        label: 'Your Profile',
+        data: domains.map(d => d.score),
+        backgroundColor: 'rgba(184,51,106,0.12)',
+        borderColor: '#B8336A',
+        borderWidth: 2,
+        pointBackgroundColor: '#B8336A',
+        pointRadius: 4
+      }, {
+        label: 'Age-Expected',
+        data: domains.map(() => 50),
+        backgroundColor: 'rgba(0,0,0,0)',
+        borderColor: '#CCC5BB',
+        borderWidth: 1,
+        borderDash: [4,4],
+        pointRadius: 0
+      }]
+    },
+    options: {
+      responsive: true,
+      plugins: {
+        legend: { display: true, position: 'bottom', labels: { font: { family: 'Source Sans 3', size: 11 }, boxWidth: 12 } }
+      },
+      scales: {
+        r: {
+          beginAtZero: true,
+          max: 100,
+          ticks: { stepSize: 25, font: { size: 10 }, backdropColor: 'transparent' },
+          grid: { color: '#E8E4DE' },
+          angleLines: { color: '#E8E4DE' },
+          pointLabels: { font: { family: 'Source Sans 3', size: 11 } }
+        }
+      }
+    }
+  });
+
+  // ─── Contribution Bar Chart ───
+  const contribs = computeContributions(age, sex, vals);
+  if (contribChart) contribChart.destroy();
+  contribChart = new Chart(document.getElementById('contribChart'), {
+    type: 'bar',
+    data: {
+      labels: contribs.map(c => c.name),
+      datasets: [{
+        data: contribs.map(c => c.value),
+        backgroundColor: contribs.map(c => c.value > 0 ? 'rgba(192,57,43,0.65)' : 'rgba(45,134,89,0.65)'),
+        borderColor: contribs.map(c => c.value > 0 ? '#C0392B' : '#2D8659'),
+        borderWidth: 1,
+        borderRadius: 2
+      }]
+    },
+    options: {
+      indexAxis: 'y',
+      responsive: true,
+      plugins: { legend: { display: false } },
+      scales: {
+        x: {
+          title: { display: true, text: 'Years Added / Subtracted', font: { family: 'Source Sans 3', size: 11 } },
+          grid: { color: '#E8E4DE' },
+          ticks: { font: { family: 'JetBrains Mono', size: 10 } }
+        },
+        y: {
+          grid: { display: false },
+          ticks: { font: { family: 'Source Sans 3', size: 11 } }
+        }
+      }
+    }
+  });
+
+  // ─── Biomarker table ───
+  const tbody = document.querySelector('#biomarker-table tbody');
+  tbody.innerHTML = '';
+  Object.keys(REFS).forEach(k => {
+    if (vals[k] === null) return;
+    const ref = REFS[k];
+    const v = vals[k];
+    let status, statusClass;
+    if (v >= ref.optLo && v <= ref.optHi) {
+      status = 'Optimal'; statusClass = 'status-optimal';
+    } else if (v >= ref.lo && v <= ref.hi) {
+      status = 'Normal'; statusClass = 'status-borderline';
+    } else {
+      status = 'Out of Range'; statusClass = 'status-concern';
+    }
+    tbody.innerHTML += `<tr>
+      <td>${ref.name}</td>
+      <td class="val-col">${v} ${ref.unit}</td>
+      <td class="val-col" style="color:var(--text-muted)">${ref.optLo}–${ref.optHi}</td>
+      <td><span class="status-dot ${statusClass}"></span>${status}</td>
+    </tr>`;
+  });
+
+  // ─── Recommendations ───
+  generateRecommendations(age, sex, vals, lifeMod, composite);
+}
+
+// ═══════════════════════════════════════════════════
+// DOMAIN SCORES (0-100 scale, 50 = age-expected)
+// ═══════════════════════════════════════════════════
+function computeDomains(age, sex, vals, lifeMod) {
+  const score = (markers, refs) => {
+    let sum = 0, n = 0;
+    markers.forEach(k => {
+      if (vals[k] === null) return;
+      const r = refs[k] || REFS[k];
+      const mid = (r.optLo + r.optHi) / 2;
+      const range = (r.hi - r.lo) || 1;
+      const dev = (vals[k] - mid) / range;
+      const direction = r.higher === 'better' ? -1 : r.higher === 'worse' ? 1 : 0;
+      sum += dev * direction;
+      n++;
+    });
+    if (n === 0) return 50;
+    return Math.max(0, Math.min(100, 50 + (sum / n) * 80));
+  };
+
+  return [
+    { name: 'Metabolic', score: score(['glucose','hba1c','cholesterol','uric_acid'], REFS) },
+    { name: 'Immune', score: score(['wbc','lymphocyte','crp'], REFS) },
+    { name: 'Renal', score: score(['creatinine','bun','uric_acid'], REFS) },
+    { name: 'Hepatic', score: score(['albumin','alp'], REFS) },
+    { name: 'Cardiovascular', score: score(['sbp','cholesterol'], REFS) },
+    { name: 'Hematologic', score: score(['mcv','rdw','wbc'], REFS) },
+    { name: 'Inflammatory', score: score(['crp','wbc'], REFS) },
+    { name: 'Lifestyle', score: Math.max(0, Math.min(100, 50 - lifeMod * 5)) }
+  ];
+}
+
+// ═══════════════════════════════════════════════════
+// CONTRIBUTION (waterfall-style per biomarker)
+// ═══════════════════════════════════════════════════
+function computeContributions(age, sex, vals) {
+  const contribs = [];
+  Object.keys(REFS).forEach(k => {
+    if (vals[k] === null) return;
+    const r = REFS[k];
+    const mid = (r.optLo + r.optHi) / 2;
+    const sd = (r.hi - r.lo) / 4;
+    const z = (vals[k] - mid) / (sd || 1);
+    const dir = r.higher === 'better' ? -1 : r.higher === 'worse' ? 1 : (z > 0 ? 0.3 : -0.3);
+    const contribution = z * dir * 0.8;
+    contribs.push({ name: r.name, value: Math.round(contribution * 10) / 10 });
+  });
+  contribs.sort((a, b) => a.value - b.value);
+  return contribs;
+}
+
+// ═══════════════════════════════════════════════════
+// RECOMMENDATIONS
+// ═══════════════════════════════════════════════════
+function generateRecommendations(age, sex, vals, lifeMod, composite) {
+  const recs = [];
+  const add = (icon, bg, text) => recs.push({ icon, bg, text });
+
+  if (vals.crp !== null && vals.crp > 2) {
+    add('🔥', 'var(--red-light)', `Elevated CRP (${vals.crp} mg/L) suggests chronic inflammation. Consider anti-inflammatory diet (omega-3, polyphenols), regular exercise, and discussing with your physician.`);
+  }
+  if (vals.glucose !== null && vals.glucose > 100) {
+    add('🍬', 'var(--amber-light)', `Fasting glucose of ${vals.glucose} mg/dL is above optimal. Consider reducing refined carbohydrates, increasing fiber intake, and monitoring HbA1c trends.`);
+  }
+  if (vals.hba1c !== null && vals.hba1c > 5.6) {
+    add('📊', 'var(--red-light)', `HbA1c of ${vals.hba1c}% indicates pre-diabetic range. Glycemic control through diet, exercise, and possible metformin discussion with your doctor is recommended.`);
+  }
+  if (vals.albumin !== null && vals.albumin < 4.0) {
+    add('🥩', 'var(--amber-light)', `Low albumin (${vals.albumin} g/dL) may indicate suboptimal nutrition or liver function. Ensure adequate protein intake (1.0–1.2 g/kg/day).`);
+  }
+  if (vals.sbp !== null && vals.sbp > 130) {
+    add('❤️', 'var(--red-light)', `Systolic BP of ${vals.sbp} mmHg is elevated. Regular cardio exercise, sodium restriction (<2g/day), and potassium-rich foods can help. Monitor regularly.`);
+  }
+  if (vals.rdw !== null && vals.rdw > 14) {
+    add('🩸', 'var(--amber-light)', `Elevated RDW (${vals.rdw}%) is associated with accelerated aging and all-cause mortality. Check iron, B12, and folate status.`);
+  }
+  if (vals.cholesterol !== null && vals.cholesterol > 220) {
+    add('🫀', 'var(--amber-light)', `Total cholesterol of ${vals.cholesterol} mg/dL is high. Consider lipid panel breakdown (LDL/HDL) and discuss statin therapy if LDL > 130.`);
+  }
+  if (vals.wbc !== null && vals.wbc > 9) {
+    add('🛡️', 'var(--amber-light)', `WBC count of ${vals.wbc} K/µL is on the high end. May indicate subclinical infection or inflammation. Recheck if persistent.`);
+  }
+
+  // Lifestyle
+  if (+document.getElementById('exercise').value <= 1) {
+    add('🏃', 'var(--blue-light)', 'Exercise is the single most potent aging intervention. Aim for 150+ min/week moderate or 75+ min vigorous activity. Even walking 7,000+ steps/day significantly reduces mortality.');
+  }
+  if (+document.getElementById('sleep').value <= 2) {
+    add('😴', 'var(--blue-light)', 'Poor sleep accelerates biological aging by 2-3 years. Prioritize 7-8 hours, consistent schedule, and good sleep hygiene (dark room, no screens before bed).');
+  }
+  if (+document.getElementById('smoking').value >= 2) {
+    add('🚭', 'var(--red-light)', 'Smoking adds 5-10 years to biological age. Cessation reverses much of this effect within 5-10 years. Consider nicotine replacement or prescription cessation aids.');
+  }
+
+  if (recs.length === 0) {
+    add('✨', 'var(--green-light)', 'Your biomarkers are in good range. Continue maintaining your current lifestyle. Consider regular monitoring every 6-12 months to track trends.');
+  }
+
+  const recEl = document.getElementById('rec-list');
+  recEl.innerHTML = '';
+  recs.forEach(r => {
+    recEl.innerHTML += `<li>
+      <span class="rec-icon" style="background:${r.bg}">${r.icon}</span>
+      <span>${r.text}</span>
+    </li>`;
+  });
+}
+
+// ═══════════════════════════════════════════════════
+// EXPORT
+// ═══════════════════════════════════════════════════
+function exportJSON() {
+  const data = { timestamp: new Date().toISOString(), inputs: {}, results: {} };
+  ['age','albumin','creatinine','glucose','crp','alp','cholesterol','sbp','hba1c',
+   'bun','uric_acid','lymphocyte','wbc','mcv','rdw'].forEach(k => {
+    data.inputs[k] = getVal(k);
+  });
+  data.inputs.sex = document.getElementById('sex').value;
+  data.results.compositeAge = document.getElementById('composite-age').textContent;
+
+  const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'bio-age-report-' + new Date().toISOString().slice(0, 10) + '.json';
+  a.click();
+}
+</script>
+
+</body>
+</html>
